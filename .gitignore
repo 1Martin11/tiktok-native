@@ -1,0 +1,13 @@
+# Rust build output
+/app/target/
+/app/gen/
+
+# Generated / local artifacts
+*.pdb
+tools/__pycache__/
+*.pyc
+# Built binary
+/TikTok Native.exe
+
+# Release packages
+/dist/

@@ -1,0 +1,57 @@
+/* Page styles for clean mode. Only active while <html class="ttn-clean"> is set. */
+
+html.ttn-clean #app-header,
+html.ttn-clean [data-e2e="top-right-action-bar-get-coin"],
+html.ttn-clean [data-e2e="nav-upload"],
+html.ttn-clean [data-e2e="nav-mobile"],
+html.ttn-clean [data-e2e="top-login-button"],
+html.ttn-clean [data-e2e="top-right-action-bar"],
+html.ttn-clean [data-e2e="copyright"],
+html.ttn-clean .ttn-hidden {
+  display: none !important;
+}
+
+/* Without the sidebar: the feed starts at the far left and is centred. */
+html.ttn-clean #main-content-homepage_hot,
+html.ttn-clean main[class*="css-"] {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Compact feed: video, caption and action rail stay together instead of
+   spreading across the whole window width. */
+html.ttn-clean #column-list-container {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  width: 520px !important;
+  max-width: 100% !important;
+}
+
+/* The friends feed uses a different card geometry: at 520 px the video would
+   stick out on the left and clip the caption. */
+html.ttn-clean[data-ttn-route="friends"] #column-list-container {
+  width: 700px !important;
+}
+
+/* Hide scrollbars – the app navigates via keys/HUD. */
+html.ttn-clean ::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* "Get app" banners and promo bubbles TikTok shows as overlays. */
+html.ttn-clean [data-e2e="top-right-action-bar-get-coin"] ~ div[class*="Tooltip"],
+html.ttn-clean [id^="app-download-"] {
+  display: none !important;
+}
+/* Our own HUD arrows replace TikTok's chevrons. */
+html.ttn-clean [data-e2e="feed-navigation-prev"],
+html.ttn-clean [data-e2e="feed-navigation-next"] {
+  display: none !important;
+}
+
+/* TikTok's own auto-scroll switch would advance on top of DoomScroll. */
+html.ttn-clean [data-e2e="cinema-playback-control-autoscroll"] {
+  display: none !important;
+}

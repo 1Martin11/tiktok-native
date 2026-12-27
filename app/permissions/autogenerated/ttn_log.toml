@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ttn-log"
+description = "Enables the ttn_log command without any pre-configured scope."
+commands.allow = ["ttn_log"]
+
+[[permission]]
+identifier = "deny-ttn-log"
+description = "Denies the ttn_log command without any pre-configured scope."
+commands.deny = ["ttn_log"]

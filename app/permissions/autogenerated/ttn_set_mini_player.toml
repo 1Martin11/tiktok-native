@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ttn-set-mini-player"
+description = "Enables the ttn_set_mini_player command without any pre-configured scope."
+commands.allow = ["ttn_set_mini_player"]
+
+[[permission]]
+identifier = "deny-ttn-set-mini-player"
+description = "Denies the ttn_set_mini_player command without any pre-configured scope."
+commands.deny = ["ttn_set_mini_player"]

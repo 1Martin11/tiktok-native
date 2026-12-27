@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ttn-download"
+description = "Enables the ttn_download command without any pre-configured scope."
+commands.allow = ["ttn_download"]
+
+[[permission]]
+identifier = "deny-ttn-download"
+description = "Denies the ttn_download command without any pre-configured scope."
+commands.deny = ["ttn_download"]

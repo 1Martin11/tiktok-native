@@ -1,0 +1,20 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "remote-tiktok",
+  "description": "Lets the TikTok page in the main window call only the app's own commands (download, window, status). No plugin permissions.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["https://www.tiktok.com/*", "https://*.tiktok.com/*"]
+  },
+  "permissions": [
+    "allow-ttn-download",
+    "allow-ttn-downloads",
+    "allow-ttn-get-state",
+    "allow-ttn-set-always-on-top",
+    "allow-ttn-set-mini-player",
+    "allow-ttn-open-devtools",
+    "allow-ttn-quit",
+    "allow-ttn-log",
+    "allow-ttn-sync"
+  ]
+}

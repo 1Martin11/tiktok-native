@@ -1,0 +1,26 @@
+[package]
+name = "tiktok-native"
+version = "1.0.0"
+edition = "2021"
+description = "Native TikTok client for Windows: own HUD, DoomScroll, speed control, ad skip, downloads."
+license = "MIT"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "devtools"] }
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream", "http2"] }
+tokio = { version = "1", features = ["fs", "io-util"] }
+futures-util = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
