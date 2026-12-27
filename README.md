@@ -7,7 +7,7 @@ No browser tab, no Android emulator, no Electron app: one native window with a c
 DoomScroll, playback speed, ad skipping, one-click downloads, clean UI, tray icon, mini player and
 global hotkeys.
 
-![TikTok Native screenshot](docs/screenshot.png)
+![TikTok Native in clean UI](docs/screenshot.png)
 
 ## Download
 
@@ -27,8 +27,8 @@ runtime, which Windows 11 already includes.
 | **Speed** | 0.25×–4× via `playbackRate` (pitch preserved). Presets in the panel, `+`/`-`/`0` as hotkeys. |
 | **Loop** | Repeat the current video when it ends. |
 | **Download** | Saves the current video as a watermark-free MP4 to `Downloads\TikTokNative\`. Rust downloads straight from the TikTok CDN (`reqwest`) using the webview's session cookies (without them the CDN answers 403); progress shown as toast. Verified: 1080×1920 HEVC/AAC. |
-| **Clean UI** | Hides TikTok's sidebar, header (log in / get app), footer and duplicated arrows — leaving the video plus our HUD. Chat, search and profile keep TikTok's layout. |
-| **Own navigation** | `For You` · `Friends` · `Chat` · search field in the HUD bar, replacing the hidden TikTok sidebar. |
+| **Clean UI** | Optional (`C`): hides TikTok's sidebar, header, footer and duplicated arrows, leaving the video plus our own HUD. Off by default; the mini player always uses it. |
+| **Navigation** | TikTok's own sidebar by default. In clean UI the HUD bar offers `For You` · `Friends` · `Chat` · search instead. |
 | **Login** | Once via "Open TikTok login" in the panel (QR code or credentials). The session persists in the app's own WebView2 profile (`%LOCALAPPDATA%\de.user.tiktoknative\webview`). |
 | **Overlay handling** | Cookie banner → "decline optional cookies" (once), login/onboarding/age dialogs are closed automatically — except while you are logging in. |
 | **Pause when minimised** | Pauses the video when minimised or hidden and resumes when it comes back. |
@@ -69,8 +69,8 @@ Global (even when the window is unfocused):
 
 ## Usage
 
-- **HUD top left:** `TTN` · `For You` · `Friends` · `Chat` · search · `DoomScroll` (clickable) · speed (clickable).
-- **HUD top right:** previous video, play/pause, next video, download, settings.
+- **Default:** DoomScroll, speed, download and settings in one row at the top right. The row moves aside when comments are open.
+- **Clean UI:** navigation, search, DoomScroll and speed at the top left; previous, play/pause, next, download and settings at the right.
 - The HUD fades out while the mouse rests and comes back on movement.
 - Feature settings live in the webview profile (localStorage); window settings in
   `%APPDATA%\de.user.tiktoknative\settings.json`.

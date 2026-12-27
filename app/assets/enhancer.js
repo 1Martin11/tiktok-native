@@ -26,7 +26,8 @@
     skipAds: true,
     loop: false,
     speed: 1.0,
-    cleanUi: true,
+    cleanUi: false,
+    layout: 2,
     skipLoginWall: true,
     declineCookies: true,
     hud: true,
@@ -47,7 +48,7 @@
   const API_PATTERN = /\/api\/.*(item_list|item_detail|item\/detail)/i;
   const SPEED_PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 
-  /** Own navigation: replaces the hidden TikTok sidebar. */
+  /** Own navigation: replaces TikTok's sidebar in clean UI. */
   const NAV = [
     { path: "/foryou", label: "For You", icon: "home", match: /^\/(foryou)?$/ },
     { path: "/friends", label: "Friends", icon: "users", match: /^\/friends/ },
@@ -56,6 +57,18 @@
 
   /** Clean UI only applies to feed views; chat/search/profile keep their layout. */
   const FEED_ROUTE = /^\/(foryou|following|friends)?$/;
+  /** Below this width (mini player) there is no room for the sidebar. */
+  const COMPACT_WIDTH = 700;
+
+  /** Opening comments changes the URL to /@user/video/<id> while the feed stays mounted. */
+  function isFeedView() {
+    if (FEED_ROUTE.test(location.pathname)) return true;
+    return /^\/@[^/]+\/(video|photo)\//.test(location.pathname) && Boolean(document.querySelector("#column-list-container"));
+  }
+
+  function isCleanActive() {
+    return (settings.cleanUi || window.innerWidth < COMPACT_WIDTH) && isFeedView();
+  }
 
   /* ------------------------------------------------------------------ *
    * Settings (localStorage, survives restarts via the webview profile)
@@ -67,6 +80,11 @@
     try {
       const stored = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       const merged = { ...DEFAULTS, ...(stored && typeof stored === "object" ? stored : {}) };
+      // Layout 2 keeps TikTok's sidebar by default; reset the old clean-UI default once.
+      if (stored?.layout !== DEFAULTS.layout) {
+        merged.cleanUi = DEFAULTS.cleanUi;
+        merged.layout = DEFAULTS.layout;
+      }
       // --debug-log sets window.__TTN_DEBUG and takes precedence over the stored setting.
       if (window.__TTN_DEBUG) merged.debug = true;
       merged.watchSeconds = clamp(Number(merged.watchSeconds) || DEFAULTS.watchSeconds, 2, 120);
@@ -612,16 +630,10 @@
   const overlayState = { cookieDeclined: false, loginFlowUntil: 0 };
 
   function applyCleanUi() {
-    const active = Boolean(settings.cleanUi) && FEED_ROUTE.test(location.pathname);
+    const active = isCleanActive();
     document.documentElement.classList.toggle("ttn-clean", active);
-    // Route as data attribute: the CSS needs different widths for /friends than for /foryou.
-    const route = location.pathname.replace(/^\//, "").split("/")[0] || "foryou";
-    if (document.documentElement.dataset.ttnRoute !== route) {
-      document.documentElement.dataset.ttnRoute = route;
-    }
     if (!active) return;
 
-    hideSidebar();
     hideFooter();
     hideTopChrome();
   }
@@ -645,23 +657,6 @@
         element = element.parentElement;
       }
       capsule.classList.add("ttn-hidden");
-    }
-  }
-
-  function hideSidebar() {
-    const nav = document.querySelector('[data-e2e="nav-foryou"]');
-    if (!nav) return;
-    let node = nav;
-    for (let depth = 0; depth < 14 && node && node !== document.body; depth++) {
-      const rect = node.getBoundingClientRect();
-      const tall = rect.height >= window.innerHeight * 0.6;
-      const narrow = rect.width >= 160 && rect.width <= 340;
-      const fixed = getComputedStyle(node).position === "fixed";
-      if ((tall && narrow) || (fixed && narrow)) {
-        node.classList.add("ttn-hidden");
-        return;
-      }
-      node = node.parentElement;
     }
   }
 
@@ -1072,6 +1067,16 @@
     .native-row button.on { background: #5b67d8; color: #fff; }
     .hint { margin: 6px 0 8px; font-size: 11.5px; line-height: 1.45; color: #8b90a0; }
 
+    /* Next to TikTok's sidebar: one compact row, top right, left of open comments. */
+    .hud.docked .brand, .hud.docked .nav, .hud.docked .find,
+    .hud.docked #btn-prev, .hud.docked #btn-play, .hud.docked #btn-next { display: none; }
+    .hud.docked .rail { top: 24px; right: calc(24px + var(--panel, 0px)); flex-direction: row; }
+    .hud.docked .round { width: 32px; height: 32px; }
+    .hud.docked .round svg { width: 16px; height: 16px; }
+    .hud.docked .top { top: 24px; left: auto; right: calc(104px + var(--panel, 0px)); flex-wrap: nowrap; }
+    .hud.docked.no-feed .top, .hud.docked.no-feed #btn-download { display: none; }
+    .hud:not(.docked) .rail { right: calc(14px + var(--panel, 0px)); }
+
     .hud.idle .top, .hud.idle .rail { opacity: .22; }
     .hud.no-hud .top, .hud.no-hud .rail { display: none; }
   `;
@@ -1314,12 +1319,20 @@
   }
 
   let lastHudSignature = "";
-  let lastNavPath = "";
+  let lastLayout = "";
 
   /** Highlights the active tab (also after SPA navigation). */
   function renderNav() {
-    if (lastNavPath === location.pathname) return;
-    lastNavPath = location.pathname;
+    const feed = isFeedView();
+    const clean = isCleanActive();
+    const comments = document.querySelector('[data-e2e="comment-sidebar"]')?.getBoundingClientRect();
+    const panel = comments?.width ? Math.max(0, Math.round(window.innerWidth - comments.left)) : 0;
+    const layout = [location.pathname, feed, clean, panel].join("|");
+    if (lastLayout === layout) return;
+    lastLayout = layout;
+    hudRoot.classList.toggle("docked", !clean);
+    hudRoot.classList.toggle("no-feed", !feed);
+    hudRoot.style.setProperty("--panel", `${panel}px`);
     for (const button of shadow.querySelectorAll("#nav button[data-path]")) {
       const entry = NAV.find((candidate) => candidate.path === button.dataset.path);
       button.classList.toggle("on", Boolean(entry && entry.match.test(location.pathname)));

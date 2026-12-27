@@ -1,4 +1,4 @@
-/* Page styles for clean mode. Only active while <html class="ttn-clean"> is set. */
+/* Page styles. Clean-UI rules only apply while <html class="ttn-clean"> is set. */
 
 html.ttn-clean #app-header,
 html.ttn-clean [data-e2e="top-right-action-bar-get-coin"],
@@ -11,27 +11,27 @@ html.ttn-clean .ttn-hidden {
   display: none !important;
 }
 
+/* The sidebar is the element right before <main>, expanded or collapsed. */
+html.ttn-clean div:has(+ main[id^="main-content"]) {
+  display: none !important;
+}
+
 /* Without the sidebar: the feed starts at the far left and is centred. */
 html.ttn-clean #main-content-homepage_hot,
 html.ttn-clean main[class*="css-"] {
   margin-left: 0 !important;
   width: 100% !important;
+  min-width: 0 !important;
   max-width: none !important;
 }
 
-/* Compact feed: video, caption and action rail stay together instead of
-   spreading across the whole window width. */
+/* Give the feed the full window. TikTok fits each video into its card
+   (object-fit: contain), so portrait and landscape both use the maximum size. */
 html.ttn-clean #column-list-container {
   margin-left: auto !important;
   margin-right: auto !important;
-  width: 520px !important;
-  max-width: 100% !important;
-}
-
-/* The friends feed uses a different card geometry: at 520 px the video would
-   stick out on the left and clip the caption. */
-html.ttn-clean[data-ttn-route="friends"] #column-list-container {
-  width: 700px !important;
+  width: 100% !important;
+  max-width: none !important;
 }
 
 /* Hide scrollbars – the app navigates via keys/HUD. */
@@ -51,7 +51,7 @@ html.ttn-clean [data-e2e="feed-navigation-next"] {
   display: none !important;
 }
 
-/* TikTok's own auto-scroll switch would advance on top of DoomScroll. */
-html.ttn-clean [data-e2e="cinema-playback-control-autoscroll"] {
+/* TikTok's own auto-scroll switch would advance on top of DoomScroll (always hidden). */
+[data-e2e="cinema-playback-control-autoscroll"] {
   display: none !important;
 }
