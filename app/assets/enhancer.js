@@ -43,9 +43,13 @@
     adTag: '[data-e2e="ad-tag"]',
     desc: '[data-e2e="video-desc"]',
     author: '[data-e2e="video-author-avatar"]',
+    share: '[data-e2e="share-icon"]',
+    repost: '[data-e2e="share-repost"]',
   };
 
   const API_PATTERN = /\/api\/.*(item_list|item_detail|item\/detail)/i;
+  /** TikTok calls reposts "upvotes" in its API. */
+  const REPOST_PATTERN = /\/upvote\/(publish|delete)/i;
   const SPEED_PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 
   /** Own navigation: replaces TikTok's sidebar in clean UI. */
@@ -254,6 +258,11 @@
         try {
           const input = args[0];
           const url = typeof input === "string" ? input : input?.url || "";
+          if (REPOST_PATTERN.test(url)) {
+            pending
+              .then(async (response) => reportRepost(response.ok, await response.clone().text()))
+              .catch(() => reportRepost(false, ""));
+          }
           if (API_PATTERN.test(url)) {
             pending
               .then((response) => response.clone().text().then(ingestJson))
@@ -275,6 +284,12 @@
       return nativeOpen.call(this, method, url, ...rest);
     };
     XMLHttpRequest.prototype.send = function ttnSend(...args) {
+      if (REPOST_PATTERN.test(this.__ttnUrl || "")) {
+        this.addEventListener("loadend", () => {
+          const text = ["", "text"].includes(this.responseType) ? this.responseText : JSON.stringify(this.response);
+          reportRepost(this.status >= 200 && this.status < 300, text);
+        });
+      }
       if (API_PATTERN.test(this.__ttnUrl || "")) {
         this.addEventListener("load", () => {
           try {
@@ -696,9 +711,14 @@
           if (settings.debug) log("overlay login-modal skipped");
         }
       } else {
-        const dialog = [...document.querySelectorAll('[role="dialog"]')].find(
-          (node) => node.getBoundingClientRect().width > 200,
-        );
+        // Onboarding dialogs only show up while logged out. When logged in, a dialog
+        // (share, report, delete …) was opened by the user and must stay open.
+        const loggedOut = Boolean(document.querySelector('[data-e2e="top-login-button"]'));
+        const dialog =
+          loggedOut &&
+          [...document.querySelectorAll('[role="dialog"]')].find(
+            (node) => node.getBoundingClientRect().width > 200 && !node.querySelector('[data-e2e="share-group"]'),
+          );
         if (dialog) {
           // Order: "Skip" → close X → back arrow (sign-up steps) → Escape
           const skip = findClickable(dialog, /^(überspringen|skip|später|not now|nein danke)$/i);
@@ -893,6 +913,96 @@
   const pendingJobs = new Set();
   let downloadPoll = 0;
 
+  const REPOST_REMOVE = /entfernen|remove|undo|rückgängig/i;
+  let repostBusy = false;
+  let repostResult = null;
+
+  /** Called by the network hooks with TikTok's answer to a repost request. */
+  function reportRepost(ok, text) {
+    let status = 0;
+    try {
+      const body = JSON.parse(text);
+      status = Number(body.status_code ?? body.statusCode ?? 0);
+    } catch {
+      /* no JSON body: rely on the HTTP status */
+    }
+    repostResult = { ok: ok && status === 0, status };
+  }
+
+  async function waitFor(probe, timeout) {
+    const deadline = performance.now() + timeout;
+    while (performance.now() < deadline) {
+      const result = probe();
+      if (result) return result;
+      await new Promise((resolve) => window.setTimeout(resolve, 60));
+    }
+    return null;
+  }
+
+  /** The share button of the current video: inside the card (/friends) or next to it (/foryou). */
+  function currentShareButton() {
+    const visible = (node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.top < window.innerHeight && rect.bottom > 0;
+    };
+    const inCard = [...(visibleCard()?.querySelectorAll(SEL.share) || [])].find(visible);
+    return inCard || [...document.querySelectorAll(SEL.share)].find(visible) || null;
+  }
+
+  /**
+   * Reposts the current video, or removes the repost. TikTok only offers this in its
+   * share dialog, so open that invisibly and press TikTok's own entry.
+   */
+  async function repostCurrent() {
+    if (repostBusy) return;
+    if (document.querySelector('[data-e2e="top-login-button"]')) {
+      toast("Log in to repost videos", "warn");
+      return;
+    }
+    const id = currentItemId();
+    const share = currentShareButton();
+    if (!share || isCurrentLive()) {
+      toast("This video cannot be reposted", "warn");
+      return;
+    }
+
+    repostBusy = true;
+    const root = document.documentElement;
+    root.classList.add("ttn-reposting");
+    try {
+      if (!document.querySelector(SEL.repost)) share.click();
+      // Right after a page load TikTok needs several seconds before the dialog appears.
+      const findEntry = () => document.querySelector(SEL.repost);
+      let entry = await waitFor(findEntry, 800);
+      if (!entry) {
+        toast("Waiting for TikTok …", "info", { duration: 4000 });
+        entry = await waitFor(findEntry, 12000);
+      }
+      if (!entry) {
+        toast("This video cannot be reposted", "warn");
+        return;
+      }
+      if (currentItemId() !== id) {
+        toast("Video changed – repost cancelled", "warn");
+        return;
+      }
+      const removing = REPOST_REMOVE.test(entry.textContent);
+      repostResult = null;
+      (entry.firstElementChild || entry).click();
+      const result = await waitFor(() => repostResult, 6000);
+      log(removing ? "repost remove" : "repost", id, result ? `ok=${result.ok} status=${result.status}` : "no answer");
+      if (result?.ok) toast(removing ? "Repost removed" : "Reposted");
+      else if (result) toast("TikTok rejected the repost", "err");
+      else toast("No answer from TikTok – check whether the repost worked", "warn");
+    } finally {
+      await waitFor(() => !document.querySelector(SEL.repost), 600);
+      document.querySelector(SEL.repost)?.closest('[role="dialog"]')?.querySelector('button[aria-label="close"]')?.click();
+      await waitFor(() => !document.querySelector(SEL.repost), 1000);
+      root.classList.remove("ttn-reposting");
+      repostBusy = false;
+    }
+  }
+
   async function downloadCurrent() {
     if (isCurrentLive()) {
       toast("LIVE streams cannot be downloaded", "warn");
@@ -1073,8 +1183,8 @@
     .hud.docked .rail { top: 24px; right: calc(24px + var(--panel, 0px)); flex-direction: row; }
     .hud.docked .round { width: 32px; height: 32px; }
     .hud.docked .round svg { width: 16px; height: 16px; }
-    .hud.docked .top { top: 24px; left: auto; right: calc(104px + var(--panel, 0px)); flex-wrap: nowrap; }
-    .hud.docked.no-feed .top, .hud.docked.no-feed #btn-download { display: none; }
+    .hud.docked .top { top: 24px; left: auto; right: calc(144px + var(--panel, 0px)); flex-wrap: nowrap; }
+    .hud.docked.no-feed .top, .hud.docked.no-feed #btn-download, .hud.docked.no-feed #btn-repost { display: none; }
     .hud:not(.docked) .rail { right: calc(14px + var(--panel, 0px)); }
 
     .hud.idle .top, .hud.idle .rail { opacity: .22; }
@@ -1082,6 +1192,7 @@
   `;
 
   const ICONS = {
+    repost: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3.5 3.5L17 9.5M3.5 11.5V9.5A3.5 3.5 0 0 1 7 6h13.5M7 21.5L3.5 18 7 14.5M20.5 12.5v2A3.5 3.5 0 0 1 17 18H3.5"/></svg>',
     prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
@@ -1123,6 +1234,7 @@
         <button class="round glass" id="btn-prev" title="Previous video (↑)">${ICONS.prev}</button>
         <button class="round glass" id="btn-play" title="Play/Pause (Space)">${ICONS.pause}</button>
         <button class="round glass" id="btn-next" title="Next video (↓)">${ICONS.next}</button>
+        <button class="round glass" id="btn-repost" title="Repost / remove repost">${ICONS.repost}</button>
         <button class="round glass" id="btn-download" title="Download video (D)">${ICONS.download}</button>
         <button class="round glass" id="btn-settings" title="Settings (F1)">${ICONS.settings}</button>
       </div>
@@ -1230,6 +1342,7 @@
     $("#btn-prev").addEventListener("click", () => advance(-1));
     $("#btn-next").addEventListener("click", () => advance(1));
     ui.playButton.addEventListener("click", togglePlay);
+    $("#btn-repost").addEventListener("click", repostCurrent);
     $("#btn-download").addEventListener("click", downloadCurrent);
     $("#btn-settings").addEventListener("click", () => (panelOpen ? closePanel() : openPanel()));
     $("#panel-close").addEventListener("click", closePanel);
@@ -1413,6 +1526,7 @@
         commitSetting();
         break;
       case "download": downloadCurrent(); break;
+      case "repost": repostCurrent(); break;
       case "pause": setPausedByHost(true); break;
       case "resume": setPausedByHost(false); break;
       case "toggle-cleanui":

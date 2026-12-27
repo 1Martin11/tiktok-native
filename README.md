@@ -27,6 +27,7 @@ runtime, which Windows 11 already includes.
 | **Speed** | 0.25×–4× via `playbackRate` (pitch preserved). Presets in the panel, `+`/`-`/`0` as hotkeys. |
 | **Loop** | Repeat the current video when it ends. |
 | **Download** | Saves the current video as a watermark-free MP4 to `Downloads\TikTokNative\`. Rust downloads straight from the TikTok CDN (`reqwest`) using the webview's session cookies (without them the CDN answers 403); progress shown as toast. Verified: 1080×1920 HEVC/AAC. |
+| **Repost** | One click reposts the current video, a second click removes the repost. Uses TikTok's own share entry and reports TikTok's answer. |
 | **Clean UI** | Optional (`C`): hides TikTok's sidebar, header, footer and duplicated arrows, leaving the video plus our own HUD. Off by default; the mini player always uses it. |
 | **Navigation** | TikTok's own sidebar by default. In clean UI the HUD bar offers `For You` · `Friends` · `Chat` · search instead. |
 | **Login** | Once via "Open TikTok login" in the panel (QR code or credentials). The session persists in the app's own WebView2 profile (`%LOCALAPPDATA%\de.user.tiktoknative\webview`). |
@@ -69,8 +70,8 @@ Global (even when the window is unfocused):
 
 ## Usage
 
-- **Default:** DoomScroll, speed, download and settings in one row at the top right. The row moves aside when comments are open.
-- **Clean UI:** navigation, search, DoomScroll and speed at the top left; previous, play/pause, next, download and settings at the right.
+- **Default:** DoomScroll, speed, repost, download and settings in one row at the top right. The row moves aside when comments are open.
+- **Clean UI:** navigation, search, DoomScroll and speed at the top left; previous, play/pause, next, repost, download and settings at the right.
 - The HUD fades out while the mouse rests and comes back on movement.
 - Feature settings live in the webview profile (localStorage); window settings in
   `%APPDATA%\de.user.tiktoknative\settings.json`.
@@ -165,6 +166,7 @@ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222"
 | `tools/cdp_test.py` | smoke test: speed, mute, play/pause, next/prev, DoomScroll |
 | `tools/cdp_test2.py` | loop, ad skip and download test |
 | `tools/cdp_download_test.py` | jump to a regular video and trigger the download |
+| `tools/cdp_repost_test.py` | dry run of the repost button with all requests blocked |
 | `tools/ram.ps1` | sum private memory of every app process |
 | `tools/package.ps1` | build the release exe and the portable ZIP in `dist/` |
 | `tools/make_shortcut.ps1` | create a desktop shortcut |

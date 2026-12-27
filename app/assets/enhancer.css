@@ -55,3 +55,8 @@ html.ttn-clean [data-e2e="feed-navigation-next"] {
 [data-e2e="cinema-playback-control-autoscroll"] {
   display: none !important;
 }
+
+/* While the repost button presses TikTok's own share entry, keep that dialog invisible. */
+html.ttn-reposting .TUXModal-overlay {
+  opacity: 0 !important;
+}
