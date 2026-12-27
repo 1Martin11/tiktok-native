@@ -13,8 +13,8 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 Closing the window keeps the app in the tray. Quit it from the tray menu.
 
 To remove the app: quit it, then delete this folder and these data folders:
-  %LOCALAPPDATA%\de.martin.tiktoknative   (login session, logs)
-  %APPDATA%\de.martin.tiktoknative        (window settings)
+  %LOCALAPPDATA%\de.user.tiktoknative   (login session, logs)
+  %APPDATA%\de.user.tiktoknative        (window settings)
 
 Unofficial project, not affiliated with TikTok.
 Source: https://github.com/1Martin11/tiktok-native

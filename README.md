@@ -29,7 +29,7 @@ runtime, which Windows 11 already includes.
 | **Download** | Saves the current video as a watermark-free MP4 to `Downloads\TikTokNative\`. Rust downloads straight from the TikTok CDN (`reqwest`) using the webview's session cookies (without them the CDN answers 403); progress shown as toast. Verified: 1080×1920 HEVC/AAC. |
 | **Clean UI** | Hides TikTok's sidebar, header (log in / get app), footer and duplicated arrows — leaving the video plus our HUD. Chat, search and profile keep TikTok's layout. |
 | **Own navigation** | `For You` · `Friends` · `Chat` · search field in the HUD bar, replacing the hidden TikTok sidebar. |
-| **Login** | Once via "Open TikTok login" in the panel (QR code or credentials). The session persists in the app's own WebView2 profile (`%LOCALAPPDATA%\de.martin.tiktoknative\webview`). |
+| **Login** | Once via "Open TikTok login" in the panel (QR code or credentials). The session persists in the app's own WebView2 profile (`%LOCALAPPDATA%\de.user.tiktoknative\webview`). |
 | **Overlay handling** | Cookie banner → "decline optional cookies" (once), login/onboarding/age dialogs are closed automatically — except while you are logging in. |
 | **Pause when minimised** | Pauses the video when minimised or hidden and resumes when it comes back. |
 | **Tray + mini player** | Closing (×) hides to tray. Mini player = 9:16 window, always on top. Tray check marks stay in sync with the HUD. |
@@ -73,7 +73,7 @@ Global (even when the window is unfocused):
 - **HUD top right:** previous video, play/pause, next video, download, settings.
 - The HUD fades out while the mouse rests and comes back on movement.
 - Feature settings live in the webview profile (localStorage); window settings in
-  `%APPDATA%\de.martin.tiktoknative\settings.json`.
+  `%APPDATA%\de.user.tiktoknative\settings.json`.
 
 ## Launch options
 
@@ -177,7 +177,7 @@ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222"
   work without reverse engineering). It costs webview-typical RAM (see above).
 - **Unofficial**: not a TikTok product; use at your own risk. TikTok may change layout/selectors at
   any time. If something stops working: enable the diagnostic log in the panel, it is written to
-  `%LOCALAPPDATA%\de.martin.tiktoknative\logs\enhancer.log`.
+  `%LOCALAPPDATA%\de.user.tiktoknative\logs\enhancer.log`.
 - Selectors rely on `data-e2e` attributes (`recommend-list-item-container`, `feed-navigation-next`,
   `feed-video`, `video-desc`, `login-modal`), which are relatively stable.
 
