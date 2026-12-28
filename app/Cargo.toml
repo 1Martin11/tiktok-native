@@ -1,6 +1,6 @@
 [package]
 name = "tiktok-native"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 description = "Native TikTok client for Windows: own HUD, DoomScroll, speed control, ad skip, downloads."
 license = "MIT"
