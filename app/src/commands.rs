@@ -149,8 +149,5 @@ pub fn ttn_log(app: AppHandle, lines: Vec<String>) {
 
 #[tauri::command]
 pub fn ttn_quit(app: AppHandle) {
-    app.state::<AppState>()
-        .quitting
-        .store(true, std::sync::atomic::Ordering::SeqCst);
     app.exit(0);
 }

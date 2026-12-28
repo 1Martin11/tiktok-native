@@ -7,7 +7,6 @@ mod shortcuts;
 mod tray;
 mod window;
 
-use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 
 use tauri::Manager;
@@ -58,21 +57,22 @@ pub struct AppState {
     pub downloads: Mutex<Vec<DownloadJob>>,
     pub tray: Mutex<Option<TrayHandles>>,
     pub launch: LaunchOptions,
-    /// true once the user really wants to quit (not just hide to tray).
-    pub quitting: AtomicBool,
 }
 
 fn main() {
     let launch = LaunchOptions::from_args(std::env::args());
 
     tauri::Builder::default()
+        // Must be the first plugin: a second start only brings the running window to the front.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            window::show_main(app);
+        }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(AppState {
             settings: Mutex::new(Settings::default()),
             downloads: Mutex::new(Vec::new()),
             tray: Mutex::new(None),
             launch,
-            quitting: AtomicBool::new(false),
         })
         .invoke_handler(tauri::generate_handler![
             commands::ttn_download,

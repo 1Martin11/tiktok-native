@@ -10,7 +10,7 @@ Choose "More info" > "Run anyway" if you trust this download.
 Requires the Microsoft WebView2 Runtime. Windows 11 includes it; otherwise:
 https://developer.microsoft.com/microsoft-edge/webview2/
 
-Closing the window keeps the app in the tray. Quit it from the tray menu.
+Closing the window quits the app. Minimise it to keep it running.
 
 To remove the app: quit it, then delete this folder and these data folders:
   %LOCALAPPDATA%\de.user.tiktoknative   (login session, logs)

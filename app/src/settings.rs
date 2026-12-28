@@ -12,7 +12,6 @@ pub struct Settings {
     pub height: f64,
     pub always_on_top: bool,
     pub mini_player: bool,
-    pub close_to_tray: bool,
     /// Window size before entering the mini player, restored when switching back.
     pub restore_width: Option<f64>,
     pub restore_height: Option<f64>,
@@ -25,7 +24,6 @@ impl Default for Settings {
             height: 820.0,
             always_on_top: false,
             mini_player: false,
-            close_to_tray: true,
             restore_width: None,
             restore_height: None,
         }

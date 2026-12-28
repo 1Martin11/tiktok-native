@@ -33,7 +33,7 @@ runtime, which Windows 11 already includes.
 | **Login** | Once via "Open TikTok login" in the panel (QR code or credentials). The session persists in the app's own WebView2 profile (`%LOCALAPPDATA%\de.user.tiktoknative\webview`). |
 | **Overlay handling** | Cookie banner → "decline optional cookies" (once), login/onboarding/age dialogs are closed automatically — except while you are logging in. |
 | **Pause when minimised** | Pauses the video when minimised or hidden and resumes when it comes back. |
-| **Tray + mini player** | Closing (×) hides to tray. Mini player = 9:16 window, always on top. Tray check marks stay in sync with the HUD. |
+| **Tray + mini player** | Closing (×) quits the app; minimise it to keep it in the background. Starting it again brings the running window to the front. Mini player = 9:16 window, always on top. Tray check marks stay in sync with the HUD. |
 | **Global hotkeys** | Work even when the app is not focused. |
 
 ## Hotkeys

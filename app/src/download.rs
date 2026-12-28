@@ -153,7 +153,9 @@ async fn download(
     let total = response.content_length().unwrap_or(0);
     update_job(app, job, |entry| entry.total = total);
 
-    let mut file = tokio::fs::File::create(&target)
+    // Write to a .part file so quitting mid-download never leaves a broken video behind.
+    let partial = target.with_extension("mp4.part");
+    let mut file = tokio::fs::File::create(&partial)
         .await
         .map_err(|e| format!("Cannot write file: {e}"))?;
 
@@ -171,12 +173,19 @@ async fn download(
         update_job(app, job, |entry| entry.received = received);
     }
 
+    tokio::io::AsyncWriteExt::flush(&mut file)
+        .await
+        .map_err(|e| format!("Write failed: {e}"))?;
+    drop(file.into_std().await);
+
     if received == 0 {
-        let _ = tokio::fs::remove_file(&target).await;
+        let _ = tokio::fs::remove_file(&partial).await;
         return Err("Server returned an empty file".to_string());
     }
 
-    Ok(())
+    tokio::fs::rename(&partial, &target)
+        .await
+        .map_err(|e| format!("Cannot write file: {e}"))
 }
 
 #[cfg(test)]

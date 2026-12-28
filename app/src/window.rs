@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering;
-
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent};
 
 use crate::{AppState, MAIN_WINDOW};
@@ -233,23 +231,12 @@ fn remember_size(app: &AppHandle, window: &Window) {
     }
 }
 
-/// Window events: close → tray, minimise → pause video.
+/// Window events: close → remember size (the app then exits), minimise → pause video.
 pub fn on_window_event(window: &Window, event: &WindowEvent) {
     let app = window.app_handle();
-    let state = app.state::<AppState>();
 
     match event {
-        WindowEvent::CloseRequested { api, .. } => {
-            let close_to_tray = state.settings.lock().unwrap().close_to_tray;
-            if close_to_tray && !state.quitting.load(Ordering::SeqCst) {
-                api.prevent_close();
-                remember_size(app, window);
-                let _ = window.hide();
-                eval_cmd(app, "pause");
-            } else {
-                remember_size(app, window);
-            }
-        }
+        WindowEvent::CloseRequested { .. } => remember_size(app, window),
         WindowEvent::Resized(_) => {
             let minimized = window.is_minimized().unwrap_or(false);
             if minimized {

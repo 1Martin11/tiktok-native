@@ -118,12 +118,7 @@ fn on_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
                 window.open_devtools();
             }
         }
-        "quit" => {
-            app.state::<AppState>()
-                .quitting
-                .store(true, std::sync::atomic::Ordering::SeqCst);
-            app.exit(0);
-        }
+        "quit" => app.exit(0),
         _ => {}
     }
 }
