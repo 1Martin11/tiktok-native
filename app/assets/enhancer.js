@@ -800,6 +800,14 @@
     return Boolean(target.closest('[contenteditable="true"], [role="textbox"]'));
   }
 
+  /** Hiding the HUD persists across restarts, so always say how to get it back. */
+  function toggleHud() {
+    settings.hud = !settings.hud;
+    commitSetting();
+    if (settings.hud) toast("Buttons visible");
+    else toast("Buttons hidden – press H to show them again", "warn", { duration: 6000 });
+  }
+
   function onKeyDown(event) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     // composedPath()[0] gives the real target – even from inside our shadow DOM.
@@ -860,8 +868,7 @@
         break;
       case "h":
         event.preventDefault();
-        settings.hud = !settings.hud;
-        commitSetting();
+        toggleHud();
         break;
       case "f":
         event.preventDefault();
@@ -1534,8 +1541,7 @@
         commitSetting();
         break;
       case "toggle-hud":
-        settings.hud = !settings.hud;
-        commitSetting();
+        toggleHud();
         break;
       case "fullscreen": toggleFullscreen(); break;
       default: break;
